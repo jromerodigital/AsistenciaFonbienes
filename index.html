@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Control de Asistencia — Fonbienes Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="top-accent-bar"></div>
+
+  <main class="worker-shell">
+    <header class="brand-header">
+      <div>
+        <div class="brand-title">Fonbienes Perú</div>
+        <div class="brand-subtitle">Control de Asistencia Comercial</div>
+      </div>
+      <a href="admin.html" class="btn btn-ghost">Administración</a>
+    </header>
+
+    <!-- Vista de Login -->
+    <section id="loginView" class="card">
+      <h1>Ingreso de Asesor</h1>
+      <p class="meta" style="margin-top: 4px; margin-bottom: 18px;">
+        Ingrese su DNI y PIN de 4 dígitos para registrar su jornada.
+      </p>
+
+      <div id="loginError" class="alert alert-err hidden"></div>
+
+      <form id="loginForm">
+        <div id="savedUserBanner" class="card-secondary hidden" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 600; font-size: 0.9375rem;" id="savedUserName"></div>
+            <div class="meta tabular" id="savedUserDni"></div>
+          </div>
+          <button type="button" id="changeUserBtn" class="btn btn-ghost">Cambiar usuario</button>
+        </div>
+
+        <div class="form-group" id="dniGroup">
+          <label class="label" for="dniInput">DNI</label>
+          <input
+            type="text"
+            id="dniInput"
+            class="input tabular"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="Ej. 12345678"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="pinInput">PIN de 4 dígitos</label>
+          <input
+            type="password"
+            id="pinInput"
+            class="input tabular"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="••••"
+            required
+          >
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">
+          Continuar
+        </button>
+      </form>
+    </section>
+
+    <!-- Vista Principal del Asesor -->
+    <section id="portalView" class="hidden">
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+          <div>
+            <h1 id="workerName">Asesor Comercial</h1>
+            <div class="meta" id="workerRole" style="margin-top: 2px;"></div>
+          </div>
+          <button type="button" id="logoutBtn" class="btn btn-ghost">Salir</button>
+        </div>
+
+        <div class="clock-box">
+          <div>
+            <div class="clock-date" id="currentDateText">—</div>
+            <div style="margin-top: 6px;">
+              <span class="shift-pill">Turno base: 09:00 a. m. · Tolerancia 10 min</span>
+            </div>
+          </div>
+          <div class="clock-time tabular" id="liveClock">00:00:00</div>
+        </div>
+
+        <div id="gpsAlert" class="alert alert-err hidden"></div>
+        <div id="portalError" class="alert alert-err hidden"></div>
+
+        <!-- Selector de Modalidad -->
+        <div id="modalitySection" class="form-group" style="margin-top: 16px;">
+          <span class="label">Modalidad de Jornada</span>
+          <div class="segmented" role="radiogroup" aria-label="Modalidad de Jornada">
+            <button type="button" class="segmented-btn active" data-modality="Oficina">Oficina</button>
+            <button type="button" class="segmented-btn" data-modality="Punto de Venta">Punto de Venta</button>
+            <button type="button" class="segmented-btn" data-modality="Campo">Campo</button>
+          </div>
+          <div id="modalityHint" class="modality-hint">
+            Valida geocerca de 120 m respecto a Sede La Victoria (Av. Nicolás Arriola 225).
+          </div>
+        </div>
+
+        <!-- Estado de Ingreso previo (cuando falta Salida) -->
+        <div id="ingresoBadgeWrap" class="hidden" style="margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;">
+          <span class="meta">Ingreso registrado hoy:</span>
+          <span class="badge badge-ok tabular" id="ingresoTimeBadge">09:00:00</span>
+        </div>
+
+        <!-- Foto de respaldo opcional (solo al marcar Ingreso) -->
+        <div id="photoSection" class="form-group" style="margin-bottom: 14px;">
+          <input type="file" id="fotoInput" accept="image/*" capture="environment" class="hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+            <button type="button" id="attachPhotoBtn" class="btn btn-outline btn-sm" style="width: 100%;">
+              Adjuntar foto de respaldo (opcional)
+            </button>
+          </div>
+          <div id="photoPreviewWrap" class="card-secondary hidden" style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img id="photoPreviewImg" alt="Vista previa" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px; border: 1px solid #E2E8F0;">
+              <span class="meta" style="color: #0F172A; font-weight: 500;">Foto lista para enviar</span>
+            </div>
+            <button type="button" id="removePhotoBtn" class="btn btn-ghost btn-sm">Quitar</button>
+          </div>
+        </div>
+
+        <!-- Botón contextual único -->
+        <button type="button" id="markBtn" class="btn btn-action-gradient btn-full">
+          Registrar Ingreso
+        </button>
+
+        <!-- Estado Jornada Completada -->
+        <div id="completedBox" class="card-secondary hidden" style="margin-top: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-weight: 600; font-size: 0.9375rem;">Jornada completada</span>
+            <span class="badge badge-ok">Cerrado</span>
+          </div>
+          <div class="meta tabular" id="completedSummary">—</div>
+        </div>
+      </div>
+
+      <!-- Comprobante Inmediato -->
+      <div id="receiptCard" class="card hidden" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h2>Comprobante de Marcación</h2>
+          <span id="receiptBadge" class="badge badge-ok">Puntual</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.875rem;">
+          <div>
+            <div class="meta">Hora del servidor</div>
+            <div class="tabular" style="font-weight: 600;" id="receiptTime">—</div>
+          </div>
+          <div>
+            <div class="meta">Modalidad</div>
+            <div style="font-weight: 600;" id="receiptModality">—</div>
+          </div>
+          <div style="grid-column: span 2;">
+            <div class="meta">Ubicación / GPS</div>
+            <div class="tabular" style="font-weight: 500;" id="receiptGps">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historial Corto (Últimas 5 marcaciones) -->
+      <div class="card">
+        <h2 style="margin-bottom: 12px;">Últimas 5 marcaciones</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Modalidad</th>
+                <th>Ingreso</th>
+                <th>Salida</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody">
+              <tr>
+                <td colspan="5" class="meta" style="text-align: center;">Sin registros recientes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/worker.js"></script>
+</body>
+</html>

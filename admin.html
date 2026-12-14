@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración — Fonbienes Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="top-accent-bar"></div>
+
+  <!-- Login Admin -->
+  <main id="adminLoginView" class="worker-shell" style="padding-top: 64px;">
+    <div class="card">
+      <div class="brand-title" style="margin-bottom: 6px;">Fonbienes Perú</div>
+      <h1>Panel de Administración</h1>
+      <p class="meta" style="margin-top: 4px; margin-bottom: 18px;">
+        Ingrese la clave de administrador para acceder a la analítica del equipo.
+      </p>
+
+      <div id="adminLoginError" class="alert alert-err hidden"></div>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label class="label" for="adminKeyInput">Clave de Administrador</label>
+          <input
+            type="password"
+            id="adminKeyInput"
+            class="input"
+            placeholder="Ingrese clave"
+            required
+          >
+        </div>
+        <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-full">
+          Ingresar al Panel
+        </button>
+      </form>
+
+      <div style="margin-top: 16px; text-align: center;">
+        <a href="index.html" class="btn btn-ghost">Volver al Portal del Asesor</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Dashboard Admin -->
+  <main id="adminDashboardView" class="admin-shell hidden">
+    <header class="admin-topbar">
+      <div>
+        <div class="brand-title">Fonbienes Perú · Sede La Victoria</div>
+        <h1>Control de Asistencia Comercial</h1>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button type="button" id="newIncidenciaBtn" class="btn btn-primary btn-sm">
+          Registrar Incidencia
+        </button>
+        <button type="button" id="refreshAdminBtn" class="btn btn-outline btn-sm">
+          Actualizar
+        </button>
+        <button type="button" id="adminLogoutBtn" class="btn btn-ghost btn-sm">
+          Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- 4 Tarjetas KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Asistencia Hoy</div>
+        <div class="kpi-value tabular" id="kpiAsistencia">0 / 0 (0%)</div>
+        <div class="kpi-sub" id="kpiAsistenciaSub">Asesores activos con ingreso</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Puntuales vs. Tardanzas</div>
+        <div class="kpi-value tabular" id="kpiPuntualidad">0 / 0</div>
+        <div class="kpi-sub">Puntuales / Tardanzas del día</div>
+      </div>
+
+      <div class="kpi-card" style="cursor: pointer;" id="kpiPendientesCard">
+        <div class="kpi-label">Pendientes / Ausentes</div>
+        <div class="kpi-value tabular" id="kpiPendientes">0</div>
+        <div class="kpi-sub">Clic para ver lista de asesores</div>
+        <div id="pendientesPopover" class="popover hidden"></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Distribución Modalidad</div>
+        <div class="kpi-value tabular" id="kpiModalidad" style="font-size: 1.125rem; line-height: 1.6;">
+          Of: 0 · PV: 0 · Cam: 0
+        </div>
+        <div class="kpi-sub">Oficina / Punto de Venta / Campo</div>
+      </div>
+    </section>
+
+    <!-- Barra de Filtros -->
+    <section class="card" style="margin-bottom: 20px; padding: 16px;">
+      <div class="filter-bar" style="margin-bottom: 0;">
+        <div>
+          <label class="label" for="filterPreset">Periodo</label>
+          <select id="filterPreset" class="select">
+            <option value="hoy">Hoy</option>
+            <option value="semana">Esta semana</option>
+            <option value="mes">Este mes</option>
+            <option value="personalizado">Personalizado</option>
+          </select>
+        </div>
+
+        <div id="customDateFromWrap" class="hidden">
+          <label class="label" for="filterDateFrom">Desde</label>
+          <input type="date" id="filterDateFrom" class="input tabular">
+        </div>
+
+        <div id="customDateToWrap" class="hidden">
+          <label class="label" for="filterDateTo">Hasta</label>
+          <input type="date" id="filterDateTo" class="input tabular">
+        </div>
+
+        <div>
+          <label class="label" for="filterAsesor">Asesor</label>
+          <select id="filterAsesor" class="select">
+            <option value="">Todos</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="label" for="filterModalidad">Modalidad</label>
+          <select id="filterModalidad" class="select">
+            <option value="">Todas</option>
+            <option value="Oficina">Oficina</option>
+            <option value="Punto de Venta">Punto de Venta</option>
+            <option value="Campo">Campo</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="label" for="filterEstado">Estado</label>
+          <select id="filterEstado" class="select">
+            <option value="">Todos</option>
+            <option value="Puntual">Puntual</option>
+            <option value="Tardanza">Tardanza</option>
+            <option value="Justificado">Justificado</option>
+            <option value="Falta">Falta</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pestañas -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="bitacora">Bitácora Diaria</button>
+      <button type="button" class="tab-btn" data-tab="ranking">Ranking y Métricas por Asesor</button>
+    </div>
+
+    <!-- Pestaña 1: Bitácora Diaria -->
+    <section id="tabBitacora">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Asesor</th>
+              <th>Modalidad</th>
+              <th>Ingreso</th>
+              <th>Salida</th>
+              <th>Tardanza</th>
+              <th>Ubicación</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="bitacoraBody">
+            <tr>
+              <td colspan="9" class="meta" style="text-align: center;">Cargando registros...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pestaña 2: Ranking y Métricas -->
+    <section id="tabRanking" class="hidden">
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+        <button type="button" id="exportCsvBtn" class="btn btn-outline btn-sm">
+          Exportar CSV
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asesor</th>
+              <th>Días Asistidos</th>
+              <th>Faltas</th>
+              <th>Tardanzas</th>
+              <th>Min. Tardanza Acumulados</th>
+              <th>% Puntualidad</th>
+            </tr>
+          </thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Justificación e Incidencias Manuales -->
+  <div id="incidenciaModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Gestionar Incidencia</h2>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Cerrar</button>
+      </div>
+
+      <div id="modalError" class="alert alert-err hidden"></div>
+
+      <form id="incidenciaForm">
+        <div class="form-group">
+          <label class="label" for="modalAsesor">Asesor</label>
+          <select id="modalAsesor" class="select" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="modalFecha">Fecha</label>
+          <input type="date" id="modalFecha" class="input tabular" required>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="modalTipo">Acción / Tipo de Incidencia</label>
+          <select id="modalTipo" class="select" required>
+            <option value="JustificarExistente">Justificar tardanza o falta existente</option>
+            <option value="Justificado">Permiso / Descanso Médico (Justificado)</option>
+            <option value="Falta">Registrar Falta manual</option>
+            <option value="Regularizacion">Regularización de Ingreso / Salida</option>
+          </select>
+        </div>
+
+        <div id="regularizacionFields" class="hidden">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label class="label" for="modalHoraIngreso">Hora Ingreso</label>
+              <input type="time" id="modalHoraIngreso" class="input tabular" step="1">
+            </div>
+            <div class="form-group">
+              <label class="label" for="modalHoraSalida">Hora Salida</label>
+              <input type="time" id="modalHoraSalida" class="input tabular" step="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label" for="modalModalidad">Modalidad</label>
+            <select id="modalModalidad" class="select">
+              <option value="Oficina">Oficina</option>
+              <option value="Punto de Venta">Punto de Venta</option>
+              <option value="Campo">Campo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="modalObservacion">Observación / Sustento</label>
+          <textarea
+            id="modalObservacion"
+            class="textarea"
+            rows="3"
+            placeholder="Ej. Atención médica, reunión con cliente corporativo..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn btn-outline btn-sm">Cancelar</button>
+          <button type="submit" id="saveModalBtn" class="btn btn-primary btn-sm">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

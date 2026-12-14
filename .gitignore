@@ -1,0 +1,6 @@
+# Mantener el código del backend (Apps Script) fuera del repositorio público
+backend/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
